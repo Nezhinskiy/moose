@@ -191,6 +191,12 @@ protected:
   const std::array<Real, 7> _bmu{{-0.187, 2.4871, 3.7151, -11.0972, 9.0965, -3.8292, 0.5166}};
   const std::array<Real, 6> _cmu{
       {6.43449673, 4.56334068e-2, 2.32797868e-1, 9.5832612e-1, 1.27941189e-1, 3.63576595e-1}};
+  /// Density scale for viscosity (kg/m^3). Muzny et al. (2013) give 90.5 in the text; this is the
+  /// value of the erratum (2022), as given in CoolProp and BELFEM
+  const Real _rho_mu = 90.909090909;
+  /// Scale of the second viscosity virial coefficient (m^3/kg): the Avogadro constant, which the
+  /// erratum (2022) adds, times the length parameter (0.297 nm) cubed, divided by the molar mass
+  const Real _Bmu_scale = 6.02214076e23 * 0.297e-9 * 0.297e-9 * 0.297e-9 / _Mh2;
 
   /// Coefficients for thermal conductivity
   const std::array<Real, 7> _a1k{

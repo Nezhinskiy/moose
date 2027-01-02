@@ -91,20 +91,24 @@ TEST_F(HydrogenFluidPropertiesTest, thermalConductivity)
  * Verify calculation of viscosity using data from
  * Muzny, Huber and Kazakov, Correlation for the viscosity of normal hydrogen
  * obtained from symbolic regression, Journal of Chemical and Engineering Data,
- * 58, 969-979 (2013)
+ * 58, 969-979 (2013), corrected by its erratum, 67, 2855 (2022), as in CoolProp and BELFEM
  */
 TEST_F(HydrogenFluidPropertiesTest, viscosity)
 {
-  const Real tol = 10.0 * REL_TOL_EXTERNAL_VALUE;
+  const Real tol = REL_TOL_EXTERNAL_VALUE;
 
-  // The dilute-gas limit does not depend on the density correlation, so it can be
-  // compared at the standard tolerance
-  REL_TEST(_fp->mu_from_rho_T(0.0, 298.15), 8.8997e-6, REL_TOL_EXTERNAL_VALUE);
-  REL_TEST(_fp->mu_from_rho_T(0.68911, 350.0), 9.9645e-6, tol);
-  REL_TEST(_fp->mu_from_rho_T(6.5764, 350.0), 1.0147e-5, tol);
+  // Check values of the erratum, as given in CoolProp and BELFEM
+  REL_TEST(_fp->mu_from_rho_T(0.0, 40.0), 1.9772e-6, tol);
+  REL_TEST(_fp->mu_from_rho_T(50.0, 40.0), 5.9905e-6, tol);
+  REL_TEST(_fp->mu_from_rho_T(100.0, 40.0), 49.034e-6, tol);
 
-  REL_TEST(_fp->mu_from_p_T(1.0e6, 350.0), 9.9645e-6, tol);
-  REL_TEST(_fp->mu_from_p_T(10.0e6, 350.0), 1.0147e-5, tol);
+  // Values calculated with CoolProp
+  REL_TEST(_fp->mu_from_rho_T(0.0, 298.15), 8.8997e-6, tol);
+  REL_TEST(_fp->mu_from_rho_T(0.68911, 350.0), 9.9477e-6, tol);
+  REL_TEST(_fp->mu_from_rho_T(6.5764, 350.0), 10.026e-6, tol);
+
+  REL_TEST(_fp->mu_from_p_T(1.0e6, 350.0), 9.9477e-6, tol);
+  REL_TEST(_fp->mu_from_p_T(10.0e6, 350.0), 10.026e-6, tol);
 }
 
 /**

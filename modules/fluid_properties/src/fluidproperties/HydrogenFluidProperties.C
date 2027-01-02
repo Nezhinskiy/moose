@@ -83,7 +83,7 @@ HydrogenFluidProperties::mu_from_rho_T(Real density, Real temperature) const
   const Real Tstar = temperature / 30.41;
   const Real logTstar = std::log(Tstar);
   const Real Tr = temperature / _T_critical;
-  const Real rhor = density / 90.5;
+  const Real rhor = density / _rho_mu;
 
   // Ideal gas component
   Real sum = 0.0;
@@ -96,9 +96,9 @@ HydrogenFluidProperties::mu_from_rho_T(Real density, Real temperature) const
   // The excess contribution due to density
   Real sumr = 0.0;
   for (std::size_t i = 0; i < _bmu.size(); ++i)
-    sumr += _bmu[i];
+    sumr += _bmu[i] / MathUtils::pow(Tstar, i);
 
-  const Real mu1 = MathUtils::pow(0.297, 3) * sumr * mu0 / Tstar;
+  const Real mu1 = _Bmu_scale * sumr * mu0;
 
   // The viscosity is then
   const Real mu =
@@ -122,8 +122,8 @@ HydrogenFluidProperties::mu_from_rho_T(Real density,
   const Real Tstar = temperature / 30.41;
   const Real logTstar = std::log(Tstar);
   const Real Tr = temperature / _T_critical;
-  const Real rhor = density / 90.5;
-  const Real drhor_drho = 1.0 / 90.5;
+  const Real rhor = density / _rho_mu;
+  const Real drhor_drho = 1.0 / _rho_mu;
   const Real dTr_dT = 1.0 / _T_critical;
 
   // The dilute gas component
@@ -141,13 +141,16 @@ HydrogenFluidProperties::mu_from_rho_T(Real density,
                        (2.0 * std::sqrt(1000.0 * _Mh2 * temperature) * 0.297 * 0.297);
 
   // The excess contribution due to density
-  Real sumr = 0.0;
+  Real sumr = 0.0, dsumr_dT = 0.0;
   for (std::size_t i = 0; i < _bmu.size(); ++i)
-    sumr += _bmu[i];
+  {
+    const Real term = _bmu[i] / MathUtils::pow(Tstar, i);
+    sumr += term;
+    dsumr_dT -= i * term / temperature;
+  }
 
-  const Real mu1 = MathUtils::pow(0.297, 3) * sumr * mu0 / Tstar;
-  const Real dmu1_dT =
-      MathUtils::pow(0.297, 3) * sumr * (dmu0_dT / Tstar - mu0 / (30.41 * Tstar * Tstar));
+  const Real mu1 = _Bmu_scale * sumr * mu0;
+  const Real dmu1_dT = _Bmu_scale * (sumr * dmu0_dT + dsumr_dT * mu0);
 
   // The viscosity and derivatives are then
   const Real exponent = _cmu[1] * Tr + _cmu[2] / Tr + _cmu[3] * rhor * rhor / (_cmu[4] + Tr) +
